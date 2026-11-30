@@ -19,7 +19,7 @@
     "kat.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.20.1",
+    "fabricloader": "*",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
