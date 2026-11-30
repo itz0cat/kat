@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew build --no-daemon --info
+      - name: Verify single jar output
+        run: |
+          test "$(ls build/libs/*.jar | wc -l)" -eq 1
+          ls -l build/libs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kat-jar
+          path: build/libs/kat-*.jar
+          if-no-files-found: ignore

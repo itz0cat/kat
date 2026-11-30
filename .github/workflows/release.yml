@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew build --no-daemon
+      - name: Verify exactly one jar
+        run: |
+          test "$(ls build/libs/*.jar | wc -l)" -eq 1
+          ls -l build/libs
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: build/libs/kat-*.jar
+          generate_release_notes: true
