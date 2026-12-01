@@ -2,6 +2,7 @@ package com.itz0cat.kat.module.utility;
 
 import com.itz0cat.kat.core.Category;
 import com.itz0cat.kat.core.Module;
+import com.itz0cat.kat.mixin.MultiplayerScreenAccessor;
 import com.itz0cat.kat.setting.NumberSetting;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 
@@ -28,7 +29,7 @@ public class ServerListPingPlusModule extends Module {
 		}
 		if (now - lastRefreshMs >= intervalSeconds.asInt() * 1000L) {
 			lastRefreshMs = now;
-			mpScreen.refresh();
+			((MultiplayerScreenAccessor) mpScreen).kat$refresh();
 		}
 	}
 }

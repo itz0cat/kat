@@ -21,6 +21,7 @@
     "LightmapTextureManagerMixin",
     "LivingEntityRendererMixin",
     "MouseMixin",
+    "MultiplayerScreenAccessor",
     "ParticleManagerMixin",
     "PlayerEntityMixin",
     "ScreenshotRecorderMixin",
