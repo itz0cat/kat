@@ -4,6 +4,8 @@ import com.itz0cat.kat.KatClient;
 import com.itz0cat.kat.core.Category;
 import com.itz0cat.kat.core.Module;
 import com.itz0cat.kat.core.ModuleManager;
+import com.itz0cat.kat.module.utility.ModuleSearchFavoritesModule;
+import com.itz0cat.kat.setting.ActionSetting;
 import com.itz0cat.kat.setting.BoolSetting;
 import com.itz0cat.kat.setting.ColorSetting;
 import com.itz0cat.kat.setting.EnumSetting;
@@ -85,6 +87,13 @@ public class KatScreen extends Screen {
 	public KatScreen(Screen parent) {
 		super(Text.literal(KatClient.MOD_NAME));
 		this.parent = parent;
+		KatClient kat = KatClient.getInstance();
+		if (kat != null) {
+			ModuleSearchFavoritesModule sf = kat.getModuleManager().get(ModuleSearchFavoritesModule.class);
+			if (sf != null && sf.shouldOpenFavoritesFirst() && !kat.getModuleManager().getFavorites().isEmpty()) {
+				this.favoritesTab = true;
+			}
+		}
 	}
 
 	@Override
@@ -344,9 +353,16 @@ public class KatScreen extends Screen {
 		// Name + status text
 		int textMaxW = Math.max(30, starX - (x + 10));
 		String nameStr = textRenderer.trimToWidth(m.getName(), textMaxW);
-		ctx.drawTextWithShadow(textRenderer, nameStr, x + 9, y + 5, m.isEnabled() ? KatTheme.TEXT_PRIMARY : 0xFFD1D5DB);
-		String descStr = textRenderer.trimToWidth(m.getDescription(), textMaxW);
-		ctx.drawText(textRenderer, descStr, x + 9, y + 16, KatTheme.TEXT_MUTED, false);
+		KatClient kat = KatClient.getInstance();
+		ModuleSearchFavoritesModule sf = kat != null ? kat.getModuleManager().get(ModuleSearchFavoritesModule.class) : null;
+		boolean showDesc = sf == null || sf.shouldShowDescriptions();
+		if (showDesc) {
+			ctx.drawTextWithShadow(textRenderer, nameStr, x + 9, y + 5, m.isEnabled() ? KatTheme.TEXT_PRIMARY : 0xFFD1D5DB);
+			String descStr = textRenderer.trimToWidth(m.getDescription(), textMaxW);
+			ctx.drawText(textRenderer, descStr, x + 9, y + 16, KatTheme.TEXT_MUTED, false);
+		} else {
+			ctx.drawTextWithShadow(textRenderer, nameStr, x + 9, y + 10, m.isEnabled() ? KatTheme.TEXT_PRIMARY : 0xFFD1D5DB);
+		}
 
 		// Main row tap -> toggle
 		clickableAreas.add(new ClickableArea(x, y, starX - x - 2, ROW_HEIGHT, m::toggle));
@@ -458,7 +474,11 @@ public class KatScreen extends Screen {
 								   int mouseX, int mouseY, int clipTop, int clipBottom) {
 		KatTheme.drawRoundedPanel(ctx, x, y, w, h, KatTheme.BG_CARD, KatTheme.BORDER_SUBTLE);
 
-		if (s instanceof BoolSetting b) {
+		if (s instanceof ActionSetting act) {
+			KatTheme.drawRoundedPanel(ctx, x, y, w, h, KatTheme.accentSoft(), KatTheme.accent());
+			ctx.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(act.getName(), w - 12), x + w / 2, y + 8, KatTheme.TEXT_PRIMARY);
+			clickableAreas.add(new ClickableArea(x, y, w, h, act::trigger));
+		} else if (s instanceof BoolSetting b) {
 			ctx.drawText(textRenderer, textRenderer.trimToWidth(b.getName(), w - 54), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
 			int bw = 42;
 			int bx = x + w - bw - 4;

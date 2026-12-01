@@ -1,6 +1,7 @@
 package com.itz0cat.kat.core;
 
 import com.itz0cat.kat.KatClient;
+import com.itz0cat.kat.setting.ActionSetting;
 import com.itz0cat.kat.setting.BoolSetting;
 import com.itz0cat.kat.setting.ColorSetting;
 import com.itz0cat.kat.setting.EnumSetting;
@@ -74,6 +75,10 @@ public abstract class Module {
 
 	protected StringListSetting stringList(String name, String description, List<String> def) {
 		return addSetting(new StringListSetting(name, description, def));
+	}
+
+	protected ActionSetting action(String name, String description, Runnable runnable) {
+		return addSetting(new ActionSetting(name, description, runnable));
 	}
 
 	public String getName() {

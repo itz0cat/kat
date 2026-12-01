@@ -12,7 +12,7 @@ public class AutoRefillModule extends Module {
 	private final NumberSetting threshold = number("Refill Threshold", "Refill when held stack count drops to or below this", 1, 0, 16, 1);
 
 	private int lastSelectedSlot = -1;
-	private ItemStack lastSelectedStack = ItemStack.EMPTY;
+	private ItemStack lastSelectedStack;
 	private int cooldownTicks;
 
 	public AutoRefillModule() {
@@ -48,7 +48,7 @@ public class AutoRefillModule extends Module {
 			return;
 		}
 
-		if (selected == lastSelectedSlot && !lastSelectedStack.isEmpty()) {
+		if (selected == lastSelectedSlot && lastSelectedStack != null && !lastSelectedStack.isEmpty()) {
 			boolean emptied = current.isEmpty();
 			boolean lowSame = !current.isEmpty()
 				&& ItemStack.areItemsAndComponentsEqual(current, lastSelectedStack)

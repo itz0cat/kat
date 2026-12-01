@@ -9,6 +9,7 @@ import com.itz0cat.kat.core.Module;
 import com.itz0cat.kat.setting.BoolSetting;
 import com.itz0cat.kat.setting.ColorSetting;
 import com.itz0cat.kat.setting.NumberSetting;
+import com.itz0cat.kat.setting.StringSetting;
 import com.itz0cat.kat.util.ColorUtil;
 import com.itz0cat.kat.util.NotificationUtil;
 import com.itz0cat.kat.util.WorldRenderHelper;
@@ -39,6 +40,7 @@ public class WaypointsModule extends Module {
 	private final ColorSetting defaultColor = color("Default Color", "Color for newly created waypoints", 0xFF8A5CF6);
 	private final BoolSetting showBeam = bool("Beacon Beam", "Draw vertical beacon beam at waypoints", true);
 	private final NumberSetting labelScale = number("Label Scale", "Size of floating waypoint labels", 0.03, 0.01, 0.08, 0.01);
+	private final StringSetting newWaypointName = string("Waypoint Name", "Name used by the Add Waypoint Here button", "Base");
 
 	private final List<Waypoint> waypoints = new ArrayList<>();
 	private Path storagePath;
@@ -47,6 +49,7 @@ public class WaypointsModule extends Module {
 		super("Waypoints", "Mark and render named beacon waypoints per world/server", Category.WORLD);
 		setEnabled(true, false);
 		loadWaypoints();
+		action("Add Waypoint Here", "Tap to add a waypoint at your current coordinates", () -> addWaypointHere(newWaypointName.get()));
 	}
 
 	public Path getStoragePath() {

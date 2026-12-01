@@ -25,6 +25,7 @@ public class ChatMacrosModule extends Module {
 
 	public ChatMacrosModule() {
 		super("Chat Macros", "Send configured chat messages or commands with spam-safe cooldown", Category.CHAT);
+		action("Send Macro Now", "Tap to send active macro immediately (touch-friendly)", () -> triggerMacro(activeSlot.asInt() - 1));
 	}
 
 	@Override

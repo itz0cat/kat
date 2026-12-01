@@ -19,6 +19,7 @@ public class HotbarSwapModule extends Module {
 
 	public HotbarSwapModule() {
 		super("Hotbar Swap", "Swaps your hotbar with a chosen inventory row via slot clicks", Category.INVENTORY);
+		action("Swap Row Now", "Tap to swap hotbar with selected row (touch-friendly)", this::triggerSwap);
 	}
 
 	@Override

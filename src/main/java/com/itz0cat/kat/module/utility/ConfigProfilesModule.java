@@ -5,6 +5,7 @@ import com.itz0cat.kat.core.Category;
 import com.itz0cat.kat.core.Module;
 import com.itz0cat.kat.setting.BoolSetting;
 import com.itz0cat.kat.setting.StringSetting;
+import com.itz0cat.kat.util.NotificationUtil;
 import net.minecraft.client.network.ServerInfo;
 
 public class ConfigProfilesModule extends Module {
@@ -14,6 +15,32 @@ public class ConfigProfilesModule extends Module {
 	public ConfigProfilesModule() {
 		super("Config Profiles", "Manage named setting profiles and per-server auto-loading (/kat profile)", Category.UTILITY);
 		setEnabled(true, false);
+		action("Save Profile", "Save current settings to Profile Name", () -> {
+			KatClient kat = KatClient.getInstance();
+			if (kat != null && kat.getConfigManager().saveProfile(activeProfile.get())) {
+				NotificationUtil.info("Profile Saved", activeProfile.get());
+			}
+		});
+		action("Load Profile", "Load settings from Profile Name", () -> {
+			KatClient kat = KatClient.getInstance();
+			if (kat != null && kat.getConfigManager().loadProfile(activeProfile.get())) {
+				NotificationUtil.info("Profile Loaded", activeProfile.get());
+			}
+		});
+		action("Bind Current Server", "Auto-load Profile Name on this server", () -> {
+			KatClient kat = KatClient.getInstance();
+			ServerInfo info = mc != null ? mc.getCurrentServerEntry() : null;
+			if (kat != null && info != null && info.address != null) {
+				kat.getConfigManager().setServerProfile(info.address, activeProfile.get());
+				NotificationUtil.info("Profile Bound", info.address + " -> " + activeProfile.get());
+			}
+		});
+		action("Delete Profile", "Delete Profile Name", () -> {
+			KatClient kat = KatClient.getInstance();
+			if (kat != null && kat.getConfigManager().deleteProfile(activeProfile.get())) {
+				NotificationUtil.info("Profile Deleted", activeProfile.get());
+			}
+		});
 	}
 
 	public String getActiveProfileName() {

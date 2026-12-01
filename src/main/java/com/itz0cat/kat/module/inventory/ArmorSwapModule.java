@@ -19,6 +19,7 @@ public class ArmorSwapModule extends Module {
 
 	public ArmorSwapModule() {
 		super("Armor Swap", "Equips the best armor in your inventory by defense and protection", Category.INVENTORY);
+		action("Equip Best Armor Now", "Tap to equip best armor immediately (touch-friendly)", this::equipBestArmor);
 	}
 
 	@Override

@@ -42,6 +42,7 @@ public class PaymentToastModule extends Module {
 	public PaymentToastModule() {
 		super("Payment Toast", "Shows a custom emerald toast when you receive (or send) money in chat", Category.UTILITY);
 		setEnabled(true, false);
+		action("Test Payment Toast", "Trigger a $2,000 test toast from Steve", () -> triggerTestToast(2000.0, "Steve"));
 	}
 
 	public double getTodayTotal() {
