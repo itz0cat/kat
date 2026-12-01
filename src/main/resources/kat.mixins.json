@@ -3,11 +3,14 @@
   "package": "com.itz0cat.kat.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BlockEntityRenderManagerMixin",
     "CameraMixin",
     "ChatHudAccessor",
     "ChatHudMixin",
     "ChatScreenMixin",
+    "ClientWorldPropertiesMixin",
     "EntityMixin",
+    "EntityRenderManagerMixin",
     "GameOptionsMixin",
     "GameRendererMixin",
     "HeldItemRendererMixin",
@@ -17,7 +20,11 @@
     "KeyboardInputMixin",
     "LightmapTextureManagerMixin",
     "LivingEntityRendererMixin",
-    "MouseMixin"
+    "MouseMixin",
+    "ParticleManagerMixin",
+    "PlayerEntityMixin",
+    "ScreenshotRecorderMixin",
+    "WorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

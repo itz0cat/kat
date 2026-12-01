@@ -9,8 +9,6 @@ import com.itz0cat.kat.gui.KatScreen;
 import com.itz0cat.kat.hud.HudManager;
 import com.itz0cat.kat.module.chat.ChatFilterModule;
 import com.itz0cat.kat.module.chat.ChatHistoryKeepModule;
-import com.itz0cat.kat.module.chat.ChatTimestampsModule;
-import com.itz0cat.kat.module.chat.MentionHighlightModule;
 import com.itz0cat.kat.module.combat.ComboCounterModule;
 import com.itz0cat.kat.module.combat.ReachDisplayModule;
 import com.itz0cat.kat.module.combat.TargetHudModule;
@@ -18,7 +16,10 @@ import com.itz0cat.kat.module.inventory.InventorySortModule;
 import com.itz0cat.kat.module.inventory.QuickStackModule;
 import com.itz0cat.kat.module.inventory.ShulkerTooltipComponent;
 import com.itz0cat.kat.module.inventory.ShulkerTooltipData;
+import com.itz0cat.kat.module.utility.AutoReconnectModule;
+import com.itz0cat.kat.module.utility.ConfigProfilesModule;
 import com.itz0cat.kat.module.utility.PaymentToastModule;
+import com.itz0cat.kat.module.world.BlockHighlightModule;
 import com.itz0cat.kat.util.InventoryUtil;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -34,6 +35,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
@@ -115,6 +117,18 @@ public class KatClient implements ClientModInitializer {
 						.build()
 				);
 			}
+			if (screen instanceof DisconnectedScreen) {
+				AutoReconnectModule reconnect = moduleManager.get(AutoReconnectModule.class);
+				if (reconnect != null && reconnect.isEnabled()) {
+					Screens.getButtons(screen).add(
+						ButtonWidget.builder(Text.literal("Cancel AutoReconnect"), btn -> {
+							reconnect.cancelCurrentAttempt();
+							btn.setMessage(Text.literal("AutoReconnect Cancelled"));
+							btn.active = false;
+						}).dimensions(scaledWidth / 2 - 80, 6, 160, 20).build()
+					);
+				}
+			}
 			if (screen instanceof HandledScreen<?> handled) {
 				InventorySortModule sort = moduleManager.get(InventorySortModule.class);
 				QuickStackModule quickStack = moduleManager.get(QuickStackModule.class);
@@ -191,6 +205,14 @@ public class KatClient implements ClientModInitializer {
 			}
 		);
 
+		WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outlineRenderState) -> {
+			BlockHighlightModule bh = moduleManager.get(BlockHighlightModule.class);
+			if (bh != null && bh.isEnabled()) {
+				return bh.renderCustomOutline(context, outlineRenderState);
+			}
+			return true;
+		});
+
 		WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> moduleManager.onWorldRender(context));
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -199,11 +221,14 @@ public class KatClient implements ClientModInitializer {
 				hist.restoreHistory();
 			}
 			ServerInfo server = client.getCurrentServerEntry();
-			if (server != null && server.address != null) {
-				String profile = configManager.getProfileForServer(server.address);
-				if (profile != null && !profile.isBlank()) {
-					configManager.loadProfile(profile);
-				}
+			AutoReconnectModule reconnect = moduleManager.get(AutoReconnectModule.class);
+			if (reconnect != null) {
+				reconnect.rememberServer(server);
+				reconnect.onSuccessfulJoin();
+			}
+			ConfigProfilesModule profiles = moduleManager.get(ConfigProfilesModule.class);
+			if (profiles != null) {
+				profiles.onServerJoin(server);
 			}
 		});
 
