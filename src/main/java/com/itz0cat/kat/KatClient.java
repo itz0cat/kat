@@ -7,24 +7,43 @@ import com.itz0cat.kat.gui.HudEditorScreen;
 import com.itz0cat.kat.gui.KatCommand;
 import com.itz0cat.kat.gui.KatScreen;
 import com.itz0cat.kat.hud.HudManager;
+import com.itz0cat.kat.module.chat.ChatFilterModule;
+import com.itz0cat.kat.module.chat.ChatHistoryKeepModule;
+import com.itz0cat.kat.module.chat.ChatTimestampsModule;
+import com.itz0cat.kat.module.chat.MentionHighlightModule;
+import com.itz0cat.kat.module.combat.ComboCounterModule;
+import com.itz0cat.kat.module.combat.ReachDisplayModule;
+import com.itz0cat.kat.module.combat.TargetHudModule;
+import com.itz0cat.kat.module.inventory.InventorySortModule;
+import com.itz0cat.kat.module.inventory.QuickStackModule;
+import com.itz0cat.kat.module.inventory.ShulkerTooltipComponent;
+import com.itz0cat.kat.module.inventory.ShulkerTooltipData;
+import com.itz0cat.kat.module.utility.PaymentToastModule;
+import com.itz0cat.kat.util.InventoryUtil;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -96,7 +115,55 @@ public class KatClient implements ClientModInitializer {
 						.build()
 				);
 			}
+			if (screen instanceof HandledScreen<?> handled) {
+				InventorySortModule sort = moduleManager.get(InventorySortModule.class);
+				QuickStackModule quickStack = moduleManager.get(QuickStackModule.class);
+				int bx = scaledWidth / 2 + 32;
+				int by = Math.max(4, scaledHeight / 2 - 106);
+				if (sort != null && sort.isEnabled()) {
+					Screens.getButtons(screen).add(
+						ButtonWidget.builder(Text.literal("Sort"), btn -> sort.sortScreen(handled))
+							.dimensions(bx, by, 44, 20)
+							.build()
+					);
+					bx += 48;
+				}
+				if (quickStack != null && quickStack.isEnabled() && !(screen instanceof InventoryScreen)) {
+					Screens.getButtons(screen).add(
+						ButtonWidget.builder(Text.literal("Stack"), btn -> quickStack.quickStack(handled))
+							.dimensions(bx, by, 48, 20)
+							.build()
+					);
+				}
+			}
 		});
+
+		TooltipComponentCallback.EVENT.register(data -> {
+			if (data instanceof ShulkerTooltipData shulkerData) {
+				return new ShulkerTooltipComponent(shulkerData);
+			}
+			return null;
+		});
+
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+			if (world.isClient()) {
+				ComboCounterModule combo = moduleManager.get(ComboCounterModule.class);
+				if (combo != null) {
+					combo.onPlayerAttack(entity);
+				}
+				ReachDisplayModule reach = moduleManager.get(ReachDisplayModule.class);
+				if (reach != null) {
+					reach.onPlayerAttack(entity);
+				}
+				TargetHudModule targetHud = moduleManager.get(TargetHudModule.class);
+				if (targetHud != null) {
+					targetHud.onPlayerAttack(entity);
+				}
+			}
+			return ActionResult.PASS;
+		});
+
+		registerChatCallbacks();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (pendingGuiTicks > 0) {
@@ -111,6 +178,7 @@ public class KatClient implements ClientModInitializer {
 				}
 			}
 			moduleManager.onTick(client);
+			InventoryUtil.tick(client);
 			configManager.tickAutosave();
 		});
 
@@ -126,6 +194,10 @@ public class KatClient implements ClientModInitializer {
 		WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> moduleManager.onWorldRender(context));
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			ChatHistoryKeepModule hist = moduleManager.get(ChatHistoryKeepModule.class);
+			if (hist != null) {
+				hist.restoreHistory();
+			}
 			ServerInfo server = client.getCurrentServerEntry();
 			if (server != null && server.address != null) {
 				String profile = configManager.getProfileForServer(server.address);
@@ -135,8 +207,74 @@ public class KatClient implements ClientModInitializer {
 			}
 		});
 
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			InventoryUtil.clearQueue();
+			ChatHistoryKeepModule hist = moduleManager.get(ChatHistoryKeepModule.class);
+			if (hist != null) {
+				hist.saveCurrentHistory();
+			}
+		});
+
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> configManager.save());
 
 		LOGGER.info("Kat initialized with {} modules.", moduleManager.getModules().size());
+	}
+
+	private void registerChatCallbacks() {
+		ClientReceiveMessageEvents.ALLOW_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> {
+			ChatFilterModule filter = moduleManager.get(ChatFilterModule.class);
+			if (filter != null && message != null && filter.shouldHide(message.getString())) {
+				return false;
+			}
+			return true;
+		});
+
+		ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+			if (overlay) {
+				return true;
+			}
+			ChatFilterModule filter = moduleManager.get(ChatFilterModule.class);
+			if (filter != null && message != null && filter.shouldHide(message.getString())) {
+				return false;
+			}
+			return true;
+		});
+
+		ClientReceiveMessageEvents.MODIFY_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
+			transformIncomingText(message)
+		);
+
+		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
+			overlay ? message : transformIncomingText(message)
+		);
+
+		ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> {
+			PaymentToastModule pay = moduleManager.get(PaymentToastModule.class);
+			if (pay != null) {
+				pay.onIncomingMessage(message);
+			}
+		});
+
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			if (!overlay) {
+				PaymentToastModule pay = moduleManager.get(PaymentToastModule.class);
+				if (pay != null) {
+					pay.onIncomingMessage(message);
+				}
+			}
+		});
+	}
+
+	private Text transformIncomingText(Text original) {
+		Text current = original;
+		MentionHighlightModule mention = moduleManager.get(MentionHighlightModule.class);
+		if (mention != null) {
+			current = mention.process(current);
+		}
+		ChatTimestampsModule timestamps = moduleManager.get(ChatTimestampsModule.class);
+		if (timestamps != null) {
+			current = timestamps.apply(current);
+		}
+		return current;
 	}
 }

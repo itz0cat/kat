@@ -1,0 +1,41 @@
+Add module "Payment Toast" (category UTILITY) to Kat.
+
+TRIGGER
+Listen to incoming chat with ClientReceiveMessageEvents.GAME and .CHAT
+(servers send this as a system message, so hook both). Use
+message.getString() so color/format codes are stripped, then match:
+
+  \$([\d,]+(?:\.\d+)?)\s*([kKmMbB])?\s+has been received from\s+([A-Za-z0-9_.]+)
+
+- Parse the amount: remove commas, apply the k/m/b suffix if present.
+- Run this on the client thread, and never crash on a bad match.
+- Ignore the same message if it repeats within 500ms (dedupe).
+
+TOAST
+Make a custom Toast class (implements the vanilla Toast interface, no
+Swing/AWT). Look up the exact 1.21.11 Toast method names with
+./gradlew genSources before writing it. Do not guess.
+- Icon: ItemStack of Items.EMERALD drawn on the left, 16x16.
+- Title line (green, bold): "Payment received"
+- Second line (white): "NOT_bunny67 paid you $2,000"
+- Vanilla toast background and slide-in/out animation, 5s visible.
+- Stack properly through the vanilla ToastManager if several payments
+  arrive at once.
+- Play a soft sound (a UI toast or experience-orb sound) if enabled.
+
+SETTINGS (shown in the GUI)
+- Sound on/off
+- Duration (2-10s)
+- Minimum amount to show a toast (default 0)
+- Show amount with commas on/off
+- Session total: keep a running total and optionally show
+  "Total today: $X" as a third line
+- Also add a custom regex field so other servers' formats can be added
+
+OPTIONAL (add if time allows)
+- "Payment sent" toast for outgoing pay messages.
+
+CHECKS
+- Add the module to MODULES.md with how to verify: run
+  /kat testpayment 2000 Steve in chat to fake a toast without a server.
+- Build must pass.

@@ -1,5 +1,21 @@
 package com.itz0cat.kat.core;
 
+import com.itz0cat.kat.module.chat.ChatFilterModule;
+import com.itz0cat.kat.module.chat.ChatHistoryKeepModule;
+import com.itz0cat.kat.module.chat.ChatMacrosModule;
+import com.itz0cat.kat.module.chat.ChatTimestampsModule;
+import com.itz0cat.kat.module.chat.CompactChatModule;
+import com.itz0cat.kat.module.chat.LongerChatModule;
+import com.itz0cat.kat.module.chat.MentionHighlightModule;
+import com.itz0cat.kat.module.chat.MessageCopyModule;
+import com.itz0cat.kat.module.combat.AttackCooldownRingModule;
+import com.itz0cat.kat.module.combat.ComboCounterModule;
+import com.itz0cat.kat.module.combat.DamageIndicatorsModule;
+import com.itz0cat.kat.module.combat.HitColorModule;
+import com.itz0cat.kat.module.combat.LowFireShieldTweakModule;
+import com.itz0cat.kat.module.combat.LowHealthAlertModule;
+import com.itz0cat.kat.module.combat.ReachDisplayModule;
+import com.itz0cat.kat.module.combat.TargetHudModule;
 import com.itz0cat.kat.module.hud.ArmorStatusModule;
 import com.itz0cat.kat.module.hud.BiomeModule;
 import com.itz0cat.kat.module.hud.ClockModule;
@@ -15,6 +31,16 @@ import com.itz0cat.kat.module.hud.PingModule;
 import com.itz0cat.kat.module.hud.PotionEffectsModule;
 import com.itz0cat.kat.module.hud.ServerInfoModule;
 import com.itz0cat.kat.module.hud.SpeedModule;
+import com.itz0cat.kat.module.inventory.ArmorSwapModule;
+import com.itz0cat.kat.module.inventory.AutoRefillModule;
+import com.itz0cat.kat.module.inventory.DurabilityWarningModule;
+import com.itz0cat.kat.module.inventory.HotbarItemNamesModule;
+import com.itz0cat.kat.module.inventory.HotbarSwapModule;
+import com.itz0cat.kat.module.inventory.InventorySortModule;
+import com.itz0cat.kat.module.inventory.QuickStackModule;
+import com.itz0cat.kat.module.inventory.ShulkerPreviewModule;
+import com.itz0cat.kat.module.inventory.ToolSwapModule;
+import com.itz0cat.kat.module.inventory.TotemRefillModule;
 import com.itz0cat.kat.module.movement.AutoWalkModule;
 import com.itz0cat.kat.module.movement.FreelookModule;
 import com.itz0cat.kat.module.movement.FullbrightModule;
@@ -25,6 +51,7 @@ import com.itz0cat.kat.module.movement.ToggleSneakModule;
 import com.itz0cat.kat.module.movement.ToggleSprintModule;
 import com.itz0cat.kat.module.movement.ZoomModule;
 import com.itz0cat.kat.module.utility.NotificationsModule;
+import com.itz0cat.kat.module.utility.PaymentToastModule;
 
 public final class ModuleRegistry {
 	private ModuleRegistry() {
@@ -59,7 +86,40 @@ public final class ModuleRegistry {
 		manager.register(new NoHurtCamModule());
 		manager.register(new NoViewBobModule());
 
+		// Inventory (25-34)
+		manager.register(new AutoRefillModule());
+		manager.register(new InventorySortModule());
+		manager.register(new QuickStackModule());
+		manager.register(new HotbarSwapModule());
+		manager.register(new ToolSwapModule());
+		manager.register(new ArmorSwapModule());
+		manager.register(new TotemRefillModule());
+		manager.register(new ShulkerPreviewModule());
+		manager.register(new DurabilityWarningModule());
+		manager.register(new HotbarItemNamesModule());
+
+		// Combat QoL (35-42)
+		manager.register(new HitColorModule());
+		manager.register(new DamageIndicatorsModule());
+		manager.register(new ComboCounterModule());
+		manager.register(new ReachDisplayModule());
+		manager.register(new LowHealthAlertModule());
+		manager.register(new TargetHudModule());
+		manager.register(new LowFireShieldTweakModule());
+		manager.register(new AttackCooldownRingModule());
+
+		// Chat (43-50)
+		manager.register(new ChatTimestampsModule());
+		manager.register(new ChatFilterModule());
+		manager.register(new MentionHighlightModule());
+		manager.register(new MessageCopyModule());
+		manager.register(new ChatHistoryKeepModule());
+		manager.register(new ChatMacrosModule());
+		manager.register(new LongerChatModule());
+		manager.register(new CompactChatModule());
+
 		// Utility
 		manager.register(new NotificationsModule());
+		manager.register(new PaymentToastModule());
 	}
 }

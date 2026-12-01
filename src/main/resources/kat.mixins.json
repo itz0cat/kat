@@ -4,11 +4,19 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "CameraMixin",
+    "ChatHudAccessor",
+    "ChatHudMixin",
+    "ChatScreenMixin",
     "EntityMixin",
     "GameOptionsMixin",
     "GameRendererMixin",
+    "HeldItemRendererMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin",
+    "ItemStackMixin",
     "KeyboardInputMixin",
     "LightmapTextureManagerMixin",
+    "LivingEntityRendererMixin",
     "MouseMixin"
   ],
   "injectors": {

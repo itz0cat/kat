@@ -2,7 +2,11 @@ package com.itz0cat.kat.gui;
 
 import com.itz0cat.kat.KatClient;
 import com.itz0cat.kat.core.Module;
+import com.itz0cat.kat.module.chat.ChatMacrosModule;
+import com.itz0cat.kat.module.utility.PaymentToastModule;
 import com.itz0cat.kat.util.ChatUtil;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -35,6 +39,31 @@ public final class KatCommand {
 							ChatUtil.info(module.getName() + ": " + (module.isEnabled() ? "ON" : "OFF"));
 							return 1;
 						})))
+				.then(ClientCommandManager.literal("macro")
+					.then(ClientCommandManager.argument("slot", IntegerArgumentType.integer(1, 20))
+						.executes(ctx -> {
+							int slot = IntegerArgumentType.getInteger(ctx, "slot");
+							ChatMacrosModule mod = KatClient.getInstance().getModuleManager().get(ChatMacrosModule.class);
+							if (mod == null || !mod.isEnabled()) {
+								ChatUtil.warn("Chat Macros is disabled.");
+								return 0;
+							}
+							mod.triggerMacro(slot - 1);
+							return 1;
+						})))
+				.then(ClientCommandManager.literal("testpayment")
+					.then(ClientCommandManager.argument("amount", DoubleArgumentType.doubleArg(0))
+						.then(ClientCommandManager.argument("player", StringArgumentType.word())
+							.executes(ctx -> {
+								double amount = DoubleArgumentType.getDouble(ctx, "amount");
+								String player = StringArgumentType.getString(ctx, "player");
+								PaymentToastModule mod = KatClient.getInstance().getModuleManager().get(PaymentToastModule.class);
+								if (mod == null) {
+									return 0;
+								}
+								mod.triggerTestToast(amount, player);
+								return 1;
+							}))))
 				.then(ClientCommandManager.literal("profile")
 					.then(ClientCommandManager.literal("save")
 						.then(ClientCommandManager.argument("name", StringArgumentType.word())
