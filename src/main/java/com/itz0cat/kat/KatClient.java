@@ -240,14 +240,6 @@ public class KatClient implements ClientModInitializer {
 			return true;
 		});
 
-		ClientReceiveMessageEvents.MODIFY_CHAT.register((message, signedMessage, sender, params, receptionTimestamp) ->
-			transformIncomingText(message)
-		);
-
-		ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
-			overlay ? message : transformIncomingText(message)
-		);
-
 		ClientReceiveMessageEvents.CHAT.register((message, signedMessage, sender, params, receptionTimestamp) -> {
 			PaymentToastModule pay = moduleManager.get(PaymentToastModule.class);
 			if (pay != null) {
@@ -263,18 +255,5 @@ public class KatClient implements ClientModInitializer {
 				}
 			}
 		});
-	}
-
-	private Text transformIncomingText(Text original) {
-		Text current = original;
-		MentionHighlightModule mention = moduleManager.get(MentionHighlightModule.class);
-		if (mention != null) {
-			current = mention.process(current);
-		}
-		ChatTimestampsModule timestamps = moduleManager.get(ChatTimestampsModule.class);
-		if (timestamps != null) {
-			current = timestamps.apply(current);
-		}
-		return current;
 	}
 }

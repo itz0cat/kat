@@ -33,7 +33,7 @@ public class PaymentToastModule extends Module {
 	private final BoolSetting showCommas = bool("Show Commas", "Format numbers with commas ($2,000)", true);
 	private final BoolSetting sessionTotal = bool("Session Total", "Show running session total as a third line", true);
 	private final BoolSetting showSentToast = bool("Payment Sent Toast", "Also show a toast for outgoing payments", true);
-	private final StringSetting customRegex = string("Custom Regex", "Optional custom regex (group 1=amount, group 2=player)", "", 256);
+	private final StringSetting customRegex = string("Custom Regex", "Optional custom regex (group 1=amount, group 2=player)", "");
 
 	private double todayTotal;
 	private String lastRawMessage = "";

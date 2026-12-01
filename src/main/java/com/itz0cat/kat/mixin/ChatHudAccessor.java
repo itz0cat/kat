@@ -19,6 +19,12 @@ public interface ChatHudAccessor {
 	@Invoker("getLineHeight")
 	int kat$getLineHeight();
 
+	@Invoker("getChatScale")
+	double kat$getChatScale();
+
+	@Invoker("getWidth")
+	int kat$getWidth();
+
 	default String kat$extractLineText(List<ChatHudLine.Visible> visible, int lineIdx) {
 		if (visible == null || lineIdx < 0 || lineIdx >= visible.size()) {
 			return "";

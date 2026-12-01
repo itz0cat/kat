@@ -36,14 +36,14 @@ public class ChatScreenMixin {
 		}
 		ChatHud hud = mc.inGameHud.getChatHud();
 		ChatHudAccessor acc = (ChatHudAccessor) hud;
-		double scale = hud.getChatScale();
+		double scale = acc.kat$getChatScale();
 		if (scale <= 0) {
 			return;
 		}
 		int screenH = mc.getWindow().getScaledHeight();
 		double chatX = click.x() / scale - 4.0;
 		double chatY = ((screenH - 40.0) - click.y()) / scale;
-		int width = MathHelper.ceil(hud.getWidth() / scale);
+		int width = MathHelper.ceil(acc.kat$getWidth() / scale);
 		if (chatX < -4 || chatX > width + 4 || chatY < 0) {
 			return;
 		}

@@ -8,6 +8,7 @@ import com.itz0cat.kat.module.chat.CompactChatModule;
 import com.itz0cat.kat.module.chat.LongerChatModule;
 import com.itz0cat.kat.module.chat.MentionHighlightModule;
 import com.itz0cat.kat.module.chat.MessageCopyModule;
+import com.itz0cat.kat.module.chat.SmoothChatModule;
 import com.itz0cat.kat.module.combat.AttackCooldownRingModule;
 import com.itz0cat.kat.module.combat.ComboCounterModule;
 import com.itz0cat.kat.module.combat.DamageIndicatorsModule;
@@ -117,6 +118,7 @@ public final class ModuleRegistry {
 		manager.register(new ChatMacrosModule());
 		manager.register(new LongerChatModule());
 		manager.register(new CompactChatModule());
+		manager.register(new SmoothChatModule());
 
 		// Utility
 		manager.register(new NotificationsModule());
