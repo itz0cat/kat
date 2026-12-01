@@ -1,9 +1,12 @@
 package com.itz0cat.kat.util;
 
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.hud.ChatHudLine;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+
+import java.util.List;
 
 public final class ChatUtil {
 	private ChatUtil() {
@@ -38,5 +41,17 @@ public final class ChatUtil {
 				}
 			});
 		}
+	}
+
+	public static String extractLineText(List<ChatHudLine.Visible> visible, int lineIdx) {
+		if (visible == null || lineIdx < 0 || lineIdx >= visible.size()) {
+			return "";
+		}
+		StringBuilder sb = new StringBuilder();
+		visible.get(lineIdx).content().accept((index, style, codePoint) -> {
+			sb.appendCodePoint(codePoint);
+			return true;
+		});
+		return sb.toString().trim();
 	}
 }

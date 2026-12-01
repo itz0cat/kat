@@ -2,6 +2,7 @@ package com.itz0cat.kat.mixin;
 
 import com.itz0cat.kat.KatClient;
 import com.itz0cat.kat.module.chat.MessageCopyModule;
+import com.itz0cat.kat.util.ChatUtil;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -57,7 +58,7 @@ public class ChatScreenMixin {
 			return;
 		}
 		// Find full message bounds around lineIdx (endOfEntry marks the oldest visual line of a wrapped entry, or newest depending on order)
-		String lineText = acc.kat$extractLineText(visible, lineIdx);
+		String lineText = ChatUtil.extractLineText(visible, lineIdx);
 		if (lineText != null && !lineText.isBlank()) {
 			copyMod.copyText(lineText);
 		}

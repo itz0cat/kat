@@ -24,16 +24,4 @@ public interface ChatHudAccessor {
 
 	@Invoker("getWidth")
 	int kat$getWidth();
-
-	default String kat$extractLineText(List<ChatHudLine.Visible> visible, int lineIdx) {
-		if (visible == null || lineIdx < 0 || lineIdx >= visible.size()) {
-			return "";
-		}
-		StringBuilder sb = new StringBuilder();
-		visible.get(lineIdx).content().accept((index, style, codePoint) -> {
-			sb.appendCodePoint(codePoint);
-			return true;
-		});
-		return sb.toString().trim();
-	}
 }
