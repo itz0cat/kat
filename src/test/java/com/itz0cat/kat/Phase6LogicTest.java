@@ -9,9 +9,6 @@ import com.itz0cat.kat.module.utility.PaymentToastModule;
 import com.itz0cat.kat.module.world.ClearWeatherTimeLockModule;
 import com.itz0cat.kat.module.world.ParticleLimiterModule;
 import com.itz0cat.kat.module.world.WaypointsModule;
-import net.minecraft.Bootstrap;
-import net.minecraft.SharedConstants;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,12 +19,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class Phase6LogicTest {
-	@BeforeAll
-	static void bootstrapMinecraft() {
-		SharedConstants.createGameVersion();
-		Bootstrap.initialize();
-	}
-
 	@Test
 	void allRegisteredModulesHaveUniqueNamesAndSafeLifecycle(@TempDir Path tempDir) {
 		HudManager hm = new HudManager();

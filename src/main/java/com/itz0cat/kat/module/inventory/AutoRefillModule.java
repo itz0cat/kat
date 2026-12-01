@@ -22,7 +22,7 @@ public class AutoRefillModule extends Module {
 	@Override
 	protected void onDisable() {
 		lastSelectedSlot = -1;
-		lastSelectedStack = ItemStack.EMPTY;
+		lastSelectedStack = null;
 		cooldownTicks = 0;
 	}
 
