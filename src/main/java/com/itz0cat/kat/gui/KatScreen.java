@@ -72,6 +72,7 @@ public class KatScreen extends Screen {
 	// Inline text fields for StringSetting and StringListSetting
 	private final Map<Setting<?>, TextFieldWidget> settingInputs = new HashMap<>();
 	private final List<ClickableArea> clickableAreas = new ArrayList<>();
+	private ClickableArea pendingTapArea;
 
 	// Cached layout bounds
 	private int winX, winY, winW, winH;
@@ -291,7 +292,7 @@ public class KatScreen extends Screen {
 			ctx.fill(x + 1, y + 4, x + 3, y + TAB_HEIGHT - 4, KatTheme.accent());
 		}
 		int textCol = active ? KatTheme.TEXT_PRIMARY : KatTheme.TEXT_MUTED;
-		String clipped = textRenderer.plainSubstrByWidth(label, w - 12);
+		String clipped = textRenderer.trimToWidth(label, w - 12);
 		ctx.drawText(textRenderer, clipped, x + 7, y + (TAB_HEIGHT - textRenderer.fontHeight) / 2, textCol, false);
 		clickableAreas.add(new ClickableArea(x, y, w, TAB_HEIGHT, onClick));
 		return y + TAB_HEIGHT + 3;
@@ -342,9 +343,9 @@ public class KatScreen extends Screen {
 
 		// Name + status text
 		int textMaxW = Math.max(30, starX - (x + 10));
-		String nameStr = textRenderer.plainSubstrByWidth(m.getName(), textMaxW);
+		String nameStr = textRenderer.trimToWidth(m.getName(), textMaxW);
 		ctx.drawTextWithShadow(textRenderer, nameStr, x + 9, y + 5, m.isEnabled() ? KatTheme.TEXT_PRIMARY : 0xFFD1D5DB);
-		String descStr = textRenderer.plainSubstrByWidth(m.getDescription(), textMaxW);
+		String descStr = textRenderer.trimToWidth(m.getDescription(), textMaxW);
 		ctx.drawText(textRenderer, descStr, x + 9, y + 16, KatTheme.TEXT_MUTED, false);
 
 		// Main row tap -> toggle
@@ -387,10 +388,10 @@ public class KatScreen extends Screen {
 			KatTheme.drawRoundedPanel(ctx, x, headerY, 44, 20, KatTheme.BG_CARD, KatTheme.BORDER_SUBTLE);
 			ctx.drawCenteredTextWithShadow(textRenderer, "< Back", x + 22, headerY + 6, KatTheme.TEXT_PRIMARY);
 			clickableAreas.add(new ClickableArea(x, headerY, 44, 20, () -> showingDetailInCompact = false));
-			ctx.drawTextWithShadow(textRenderer, textRenderer.plainSubstrByWidth(selectedModule.getName(), w - 104),
+			ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(selectedModule.getName(), w - 104),
 				x + 50, headerY + 6, KatTheme.TEXT_PRIMARY);
 		} else {
-			ctx.drawTextWithShadow(textRenderer, textRenderer.plainSubstrByWidth(selectedModule.getName(), w - 58),
+			ctx.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(selectedModule.getName(), w - 58),
 				x, headerY + 5, KatTheme.TEXT_PRIMARY);
 		}
 
@@ -402,7 +403,7 @@ public class KatScreen extends Screen {
 			toggleX + toggleW / 2, headerY + 6, KatTheme.TEXT_PRIMARY);
 		clickableAreas.add(new ClickableArea(toggleX, headerY, toggleW, 20, selectedModule::toggle));
 
-		String desc = textRenderer.plainSubstrByWidth(selectedModule.getDescription(), w);
+		String desc = textRenderer.trimToWidth(selectedModule.getDescription(), w);
 		ctx.drawText(textRenderer, desc, x, headerY + 24, KatTheme.TEXT_MUTED, false);
 		ctx.fill(detailX + 1, headerY + 36, detailX + detailW - 1, headerY + 37, KatTheme.BORDER_SUBTLE);
 
@@ -458,7 +459,7 @@ public class KatScreen extends Screen {
 		KatTheme.drawRoundedPanel(ctx, x, y, w, h, KatTheme.BG_CARD, KatTheme.BORDER_SUBTLE);
 
 		if (s instanceof BoolSetting b) {
-			ctx.drawText(textRenderer, textRenderer.plainSubstrByWidth(b.getName(), w - 54), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
+			ctx.drawText(textRenderer, textRenderer.trimToWidth(b.getName(), w - 54), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
 			int bw = 42;
 			int bx = x + w - bw - 4;
 			int by = y + 2;
@@ -468,15 +469,15 @@ public class KatScreen extends Screen {
 			clickableAreas.add(new ClickableArea(bx, by, bw, 20, b::toggle));
 		} else if (s instanceof EnumSetting<?> e) {
 			String val = e.get().name();
-			ctx.drawText(textRenderer, textRenderer.plainSubstrByWidth(e.getName(), w - 82), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
+			ctx.drawText(textRenderer, textRenderer.trimToWidth(e.getName(), w - 82), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
 			int bw = Math.min(96, Math.max(58, w / 2));
 			int bx = x + w - bw - 4;
 			int by = y + 2;
 			KatTheme.drawRoundedPanel(ctx, bx, by, bw, 20, KatTheme.BG_INPUT, KatTheme.accent());
-			ctx.drawCenteredTextWithShadow(textRenderer, textRenderer.plainSubstrByWidth(val, bw - 8), bx + bw / 2, by + 6, KatTheme.TEXT_PRIMARY);
+			ctx.drawCenteredTextWithShadow(textRenderer, textRenderer.trimToWidth(val, bw - 8), bx + bw / 2, by + 6, KatTheme.TEXT_PRIMARY);
 			clickableAreas.add(new ClickableArea(bx, by, bw, 20, e::cycle));
 		} else if (s instanceof KeybindSetting kb) {
-			ctx.drawText(textRenderer, textRenderer.plainSubstrByWidth(kb.getName(), w - 108), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
+			ctx.drawText(textRenderer, textRenderer.trimToWidth(kb.getName(), w - 108), x + 6, y + 8, KatTheme.TEXT_PRIMARY, false);
 			int clrW = 24;
 			int clrX = x + w - clrW - 4;
 			int bindW = 64;
@@ -522,7 +523,7 @@ public class KatScreen extends Screen {
 			ctx.fill(sliderX, trackY, sliderX + fillW, trackY + 8, KatTheme.accent());
 			KatTheme.drawBorder(ctx, sliderX, trackY, sliderW, 8, KatTheme.BORDER_SUBTLE);
 
-			clickableAreas.add(new ClickableArea(sliderX, barY, sliderW, 20, () -> {
+			clickableAreas.add(new ClickableArea(sliderX, barY, sliderW, 20, true, () -> {
 				activeNumberSlider = n;
 				activeSliderX = sliderX;
 				activeSliderW = sliderW;
@@ -571,7 +572,7 @@ public class KatScreen extends Screen {
 				int iy = y + 42 + i * 22;
 				String item = items.get(i);
 				ctx.fill(x + 6, iy, x + w - 28, iy + 18, KatTheme.BG_INPUT);
-				ctx.drawText(textRenderer, textRenderer.plainSubstrByWidth(item, w - 42), x + 10, iy + 5, KatTheme.TEXT_PRIMARY, false);
+				ctx.drawText(textRenderer, textRenderer.trimToWidth(item, w - 42), x + 10, iy + 5, KatTheme.TEXT_PRIMARY, false);
 				int delX = x + w - 26;
 				final int idx = i;
 				KatTheme.drawRoundedPanel(ctx, delX, iy, 20, 18, KatTheme.BG_INPUT, KatTheme.DANGER);
@@ -594,7 +595,7 @@ public class KatScreen extends Screen {
 		String numStr = Integer.toString(val);
 		ctx.drawText(textRenderer, numStr, x + w - textRenderer.getWidth(numStr), y + 4, KatTheme.TEXT_PRIMARY, false);
 
-		clickableAreas.add(new ClickableArea(trackX, y, trackW, 18, () -> {
+		clickableAreas.add(new ClickableArea(trackX, y, trackW, 18, true, () -> {
 			activeColorSlider = c;
 			activeColorChannel = channel;
 			activeColorX = trackX;
@@ -626,13 +627,14 @@ public class KatScreen extends Screen {
 		double mx = click.x();
 		double my = click.y();
 
-		// Check sliders first (immediate grab)
+		pendingTapArea = null;
 		for (ClickableArea area : clickableAreas) {
 			if (isInside(mx, my, area.x, area.y, area.w, area.h)) {
-				area.action.run();
-				if (activeNumberSlider != null || activeColorSlider != null) {
+				if (area.immediate) {
+					area.action.run();
 					return true;
 				}
+				pendingTapArea = area;
 			}
 		}
 
@@ -657,6 +659,9 @@ public class KatScreen extends Screen {
 		double dy = click.y() - lastDragY;
 		lastDragY = click.y();
 		dragDistance += Math.abs(dy);
+		if (dragDistance >= 5.0) {
+			pendingTapArea = null;
+		}
 		if (draggingModules) {
 			moduleScroll = MathUtil.clamp(moduleScroll - dy, 0, maxModuleScroll);
 			return true;
@@ -670,6 +675,11 @@ public class KatScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(Click click) {
+		if (pendingTapArea != null && dragDistance < 5.0
+			&& isInside(click.x(), click.y(), pendingTapArea.x, pendingTapArea.y, pendingTapArea.w, pendingTapArea.h)) {
+			pendingTapArea.action.run();
+		}
+		pendingTapArea = null;
 		activeNumberSlider = null;
 		activeColorSlider = null;
 		draggingModules = false;
@@ -730,6 +740,9 @@ public class KatScreen extends Screen {
 		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
-	private record ClickableArea(int x, int y, int w, int h, Runnable action) {
+	private record ClickableArea(int x, int y, int w, int h, boolean immediate, Runnable action) {
+		ClickableArea(int x, int y, int w, int h, Runnable action) {
+			this(x, y, w, h, false, action);
+		}
 	}
 }
